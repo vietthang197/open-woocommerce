@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" layout:fragment="content">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Details - Open WooCommerce</title>
+</head>
+<body>
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900" th:text="${customer.firstName + ' ' + customer.lastName}">Customer</h1>
+        <p class="text-sm text-gray-500">Email: <span th:text="${customer.email}"></span></p>
+    </div>
+    <a href="/admin/customers" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Back</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Addresses</h2>
+            <ul class="divide-y" th:if="${customer.addresses != null and !customer.addresses.isEmpty()}">
+                <li class="py-3" th:each="a : ${customer.addresses}">
+                    <div class="text-sm text-gray-600" th:text="${a.addressType}"></div>
+                    <div class="font-medium" th:text="${a.line1}"></div>
+                    <div class="text-gray-600" th:text="${a.city + ', ' + a.state + ', ' + a.country}"></div>
+                    <div class="text-gray-600" th:text="${a.postalCode}"></div>
+                </li>
+            </ul>
+            <p th:if="${customer.addresses == null or customer.addresses.isEmpty()}" class="text-gray-500">No addresses</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Details</h2>
+            <dl class="space-y-2">
+                <div>
+                    <dt class="text-gray-600">Phone</dt>
+                    <dd th:text="${customer.phone != null ? customer.phone : '—'}"></dd>
+                </div>
+                <div>
+                    <dt class="text-gray-600">Created</dt>
+                    <dd th:text="${#temporals.format(customer.createdAt, 'dd/MM/yyyy HH:mm')}"></dd>
+                </div>
+                <div>
+                    <dt class="text-gray-600">Updated</dt>
+                    <dd th:text="${#temporals.format(customer.updatedAt, 'dd/MM/yyyy HH:mm')}"></dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-8"></div>
+</body>
+</html>
+
+
+
+
+

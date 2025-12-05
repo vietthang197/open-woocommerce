@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" layout:fragment="content">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders - Open WooCommerce</title>
+</head>
+<body>
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <h1 class="text-3xl font-bold text-gray-900">Orders</h1>
+    <form method="get" action="/admin/orders" class="mt-4 sm:mt-0 flex gap-2 w-full sm:w-auto">
+        <select name="status" class="px-4 py-2 border rounded-lg">
+            <option value="">All</option>
+            <option value="PENDING" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).PENDING}">Pending</option>
+            <option value="PROCESSING" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).PROCESSING}">Processing</option>
+            <option value="ON_HOLD" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).ON_HOLD}">On Hold</option>
+            <option value="COMPLETED" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).COMPLETED}">Completed</option>
+            <option value="CANCELLED" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).CANCELLED}">Cancelled</option>
+            <option value="REFUNDED" th:selected="${status == T(com.auroraarcinteractive.openwoocommerce.order.domain.OrderStatus).REFUNDED}">Refunded</option>
+        </select>
+        <button class="px-4 py-2 bg-gray-600 text-white rounded-lg">Filter</button>
+    </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                <tr th:each="o : ${orders.content}">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" th:text="${'#' + o.id}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${o.customerId}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" th:text="${#numbers.formatDecimal(o.total,0,'COMMA',2,'POINT') + '₫'}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                              th:classappend="${o.status.name() == 'COMPLETED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}"
+                              th:text="${o.status}"></span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="text-blue-600 hover:text-blue-900">View</a>
+                    </td>
+                </tr>
+                <tr th:if="${orders.content.isEmpty()}">
+                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">No orders found</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-8"></div>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" layout:fragment="content">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.name}">Product Details - Open WooCommerce</title>
+</head>
+<body>
+    <div class="mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900" th:text="${product.name}">Product Name</h1>
+                <p class="text-sm text-gray-500 mt-1">SKU: <span th:text="${product.sku}"></span></p>
+            </div>
+            <div class="flex gap-2">
+                <a th:href="@{/admin/products/{id}/edit(id=${product.id})}" 
+                   class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Edit Product
+                </a>
+                <a href="/admin/products" 
+                   class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                    Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Description -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Description</h2>
+                <div class="prose max-w-none" th:utext="${product.description}"></div>
+            </div>
+            
+            <!-- Product Images -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Images</h2>
+                <div th:if="${product.images != null and !product.images.isEmpty()}" 
+                     class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <img th:each="image : ${product.images}" 
+                         th:src="${image.url}" 
+                         th:alt="${image.alt}"
+                         class="w-full h-48 object-cover rounded-lg">
+                </div>
+                <p th:if="${product.images == null or product.images.isEmpty()}" 
+                   class="text-gray-500">No images uploaded</p>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Status -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Status</h2>
+                <span class="px-3 py-1 inline-flex text-sm font-semibold rounded-full"
+                      th:classappend="${product.status == 'PUBLISHED' ? 'bg-green-100 text-green-800' : 
+                                       product.status == 'DRAFT' ? 'bg-gray-100 text-gray-800' : 'bg-yellow-100 text-yellow-800'}"
+                      th:text="${product.status}">
+                </span>
+            </div>
+            
+            <!-- Pricing -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Pricing</h2>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-gray-600">Regular Price</dt>
+                        <dd class="font-medium" th:text="${#numbers.formatDecimal(product.regularPrice, 0, 'COMMA', 2, 'POINT') + '₫'}"></dd>
+                    </div>
+                    <div th:if="${product.salePrice != null}" class="flex justify-between">
+                        <dt class="text-gray-600">Sale Price</dt>
+                        <dd class="font-medium text-red-600" th:text="${#numbers.formatDecimal(product.salePrice, 0, 'COMMA', 2, 'POINT') + '₫'}"></dd>
+                    </div>
+                </dl>
+            </div>
+            
+            <!-- Stock -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Stock</h2>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-gray-600">Stock Status</dt>
+                        <dd>
+                            <span th:if="${product.inStock}" class="px-2 py-1 bg-green-100 text-green-800 text-sm rounded">
+                                In Stock
+                            </span>
+                            <span th:unless="${product.inStock}" class="px-2 py-1 bg-red-100 text-red-800 text-sm rounded">
+                                Out of Stock
+                            </span>
+                        </dd>
+                    </div>
+                    <div th:if="${product.manageStock}" class="flex justify-between">
+                        <dt class="text-gray-600">Quantity</dt>
+                        <dd class="font-medium" th:text="${product.stockQuantity}"></dd>
+                    </div>
+                </dl>
+            </div>
+            
+            <!-- Timestamps -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Details</h2>
+                <dl class="space-y-3">
+                    <div>
+                        <dt class="text-gray-600 text-sm">Created</dt>
+                        <dd class="text-sm font-medium" th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy HH:mm')}"></dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-600 text-sm">Last Updated</dt>
+                        <dd class="text-sm font-medium" th:text="${#temporals.format(product.updatedAt, 'dd/MM/yyyy HH:mm')}"></dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-8"></div> <!-- Spacing for bottom navigation on mobile -->
+</body>
+</html>
+
+
+
+

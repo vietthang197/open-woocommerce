@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" layout:fragment="content">
+<head>
+    <meta charset="UTF-8">
+    <title>Categories - Open WooCommerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        .tree-branch { border-left: 2px solid #e5e7eb; margin-left: 1rem; padding-left: 1rem; }
+    </style>
+    <script>
+        function toggle(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+    </script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        async function loadChildren(categoryId) {
+            const resp = await fetch('/admin/categories/api/' + categoryId);
+            if (!resp.ok) return;
+            // For demo we just toggle block, children are provided by server on details page
+        }
+        /*]]>*/
+    </script>
+</head>
+<body>
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <h1 class="text-3xl font-bold text-gray-900">Categories</h1>
+    <a href="/admin/categories/new" class="mt-4 sm:mt-0 px-4 py-2 bg-blue-600 text-white rounded-lg">Add Category</a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow divide-y">
+        <div class="p-4 text-sm text-gray-600">Root Categories</div>
+        <div class="p-4">
+            <ul class="space-y-2">
+                <li th:each="cat : ${categories}">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <button type="button" class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100"
+                                    th:onclick="|toggle('children-' + ${cat.id})|">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                            </button>
+                            <a th:href="@{/admin/categories/{id}(id=${cat.id})}" class="font-medium text-gray-800" th:text="${cat.name}">Category</a>
+                            <span class="text-xs text-gray-500" th:if="${cat.parentName != null}" th:text="'Parent: ' + ${cat.parentName}"></span>
+                        </div>
+                        <div class="flex gap-2">
+                            <a th:href="@{/admin/categories/{id}/edit(id=${cat.id})}" class="text-indigo-600 text-sm">Edit</a>
+                        </div>
+                    </div>
+                    <div th:id="|children-${cat.id}|" class="tree-branch hidden">
+                        <p class="text-gray-400 text-sm">Children will appear in details page.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mt-8"></div>
+</body>
+</html>
+
+
+
+
+
